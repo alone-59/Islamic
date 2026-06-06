@@ -137,45 +137,62 @@ UserInputService.InputEnded:Connect(function(input)
 		dragging = false
 	end
 end)
+-- UI AUTO LAYOUT (FIXES SPACING + MOBILE FRIENDLY)
+local listLayout = Instance.new("UIListLayout")
+listLayout.Padding = UDim.new(0, 8)
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.Parent = frame
 
--- TOGGLE CREATOR
-local function createToggle(name, settingName, posY)
+local padding = Instance.new("UIPadding")
+padding.PaddingTop = UDim.new(0, 60)
+padding.PaddingLeft = UDim.new(0, 10)
+padding.PaddingRight = UDim.new(0, 10)
+padding.Parent = frame
+
+
+-- TOGGLE CREATOR (NEW SYSTEM)
+local function createToggle(name, settingName)
+
 	local button = Instance.new("TextButton")
-	button.Size = UDim2.new(0.85,0,0,42)
-	button.Position = UDim2.new(0.075,0,0,posY)
-	button.Parent = frame
-
-	button.BackgroundColor3 = Color3.fromRGB(30,30,30)
-	button.TextColor3 = Color3.new(1,1,1)
+	button.Size = UDim2.new(1, 0, 0, 50)
+	button.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+	button.TextColor3 = Color3.fromRGB(255,255,255)
 	button.Font = Enum.Font.GothamBold
 	button.TextScaled = true
+	button.AutoButtonColor = false
+	button.Parent = frame
 
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0,8)
+	corner.CornerRadius = UDim.new(0,10)
 	corner.Parent = button
 
-	local function updateText()
-		button.Text =
-			name .. ": " ..
-			(Settings[settingName] and "ON" or "OFF")
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 1
+	stroke.Color = Color3.fromRGB(80,80,80)
+	stroke.Parent = button
+
+	local function update()
+		button.Text = name .. (Settings[settingName] and " : ON" or " : OFF")
 	end
 
-	updateText()
+	update()
 
 	button.MouseButton1Click:Connect(function()
-		Settings[settingName] =
-			not Settings[settingName]
-		updateText()
+		Settings[settingName] = not Settings[settingName]
+		update()
 	end)
 
 	return button
 end
 
-createToggle("Aim Assist", "AimAssist", 0.17)
-createToggle("Enemy Highlight", "EnemyHighlight", 0.29)
-createToggle("Username ESP", "NameESP", 0.41)
-createToggle("Health ESP", "HealthESP", 0.53)
-createToggle("Weapon ESP", "WeaponESP", 0.65)
+
+-- TOGGLES (NO MORE POSITIONS)
+createToggle("Aim Assist", "AimAssist")
+createToggle("Enemy Highlight", "EnemyHighlight")
+createToggle("Username ESP", "NameESP")
+createToggle("Health ESP", "HealthESP")
+createToggle("Weapon ESP", "WeaponESP")
+
 
 -- AIM STRENGTH LABEL
 local strengthLabel = Instance.new("TextLabel")
