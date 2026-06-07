@@ -12,6 +12,7 @@ local Settings = {
 	HealthESP = true,
 	WeaponESP = true,
 	AimStrength = 0.08
+    WalkSpeed = 16
 }
 
 -- GUI
@@ -196,6 +197,26 @@ createToggle("Weapon ESP", "WeaponESP")
 
 -- AIM STRENGTH LABEL
 local strengthLabel = Instance.new("TextLabel")
+local WalkSpeedLabel = Instance.new("TextLabel")
+WalkSpeedLabel.Size = UDim2.new(1,0,0,25)
+WalkSpeedLabel.BackgroundTransparency = 1
+WalkSpeedLabel.TextColor3 = Color3.fromRGB(255,255,255)
+WalkSpeedLabel.Font = Enum.Font.GothamBold
+WalkSpeedLabel.TextScaled = true
+WalkSpeedLabel.Text = "WalkSpeed: " .. Settings.WalkSpeed
+WalkSpeedLabel.Parent = frame
+
+local sliderBarSpeed = Instance.new("Frame")
+sliderBarSpeed.Size = UDim2.new(0.8,0,0,8)
+sliderBarSpeed.Position = UDim2.new(0.1,0,0.85,0)
+sliderBarSpeed.BackgroundColor3 = Color3.fromRGB(50,50,50)
+sliderBarSpeed.Parent = frame
+
+local knobSpeed = Instance.new("TextButton")
+knobSpeed.Size = UDim2.new(0,20,0,20)
+knobSpeed.BackgroundColor3 = Color3.fromRGB(170,0,0)
+knobSpeed.Text = ""
+knobSpeed.Parent = sliderBarSpeed
 strengthLabel.Size = UDim2.new(1,0,0,25)
 strengthLabel.Position = UDim2.new(0,0,0.80,0)
 strengthLabel.BackgroundTransparency = 1
@@ -554,5 +575,43 @@ RunService.RenderStepped:Connect(function()
 				targetCFrame,
 				Settings.AimStrength
 			)
+	end
+end)
+local draggingSpeed = false
+
+local minSpeed = 8
+local maxSpeed = 32
+
+knobSpeed.MouseButton1Down:Connect(function()
+	draggingSpeed = true
+end)
+
+game:GetService("UserInputService").InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		draggingSpeed = false
+	end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+	if not draggingSpeed then return end
+
+	local percent = math.clamp(
+		(input.Position.X - sliderBarSpeed.AbsolutePosition.X)
+		/ sliderBarSpeed.AbsoluteSize.X,
+		0,
+		1
+	)
+
+	knobSpeed.Position = UDim2.new(percent, -10, 0.5, -10)
+
+	local speed = math.floor(minSpeed + (maxSpeed - minSpeed) * percent)
+
+	Settings.WalkSpeed = speed
+
+	WalkSpeedLabel.Text = "WalkSpeed: " .. speed
+
+	local char = game.Players.LocalPlayer.Character
+	if char and char:FindFirstChild("Humanoid") then
+		char.Humanoid.WalkSpeed = speed
 	end
 end)
